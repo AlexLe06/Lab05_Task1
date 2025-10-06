@@ -16,6 +16,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -26,7 +28,8 @@ import javafx.stage.Stage;
  * @author tanal
  */
 public class Lab05_Fall extends Application {
-
+    private String selectedSize = "";
+    
     /**
      * @param args the command line arguments
      */
@@ -47,52 +50,55 @@ public class Lab05_Fall extends Application {
         bagTypes.setItems(FXCollections.observableArrayList(bags));
         bagTypes.setPrefHeight(Integer.MAX_VALUE);
         Label result = new Label();
-//        String message = "no text";
         
         ComboBox<String> bagQuantity = new ComboBox<>();
-        ComboBox<String> bagSize = new ComboBox<>();
         for (int i = 1; i <= 10 ; i++){
             bagQuantity.getItems().add(String.valueOf(i));
         }
-        bagSize.getItems().addAll("Small", "Medium", "Large");
-        bagSize.setPromptText("Select Size");
-        bagSize.setEditable(true);
-        bagSize.setVisibleRowCount(3);
+
         bagQuantity.setPromptText("Select Quantity");
         bagQuantity.setEditable(true);
         bagQuantity.setVisibleRowCount(10);
         
-//        bagTypes.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
-//                if (newSelection != null) {
-//                System.out.println("Selected Bag Style: " + newSelection);
-//                String bagType = newSelection;
-//            }       
-//        });
+        RadioButton smallBtn = new RadioButton("Small");
+        RadioButton mediumBtn = new RadioButton("Medium");
+        RadioButton largeBtn = new RadioButton("Large");
+        smallBtn.setUserData("Small");
+        mediumBtn.setUserData("Medium");
+        largeBtn.setUserData("Large");
         
-        Button orderButton = new Button("Create Order");
-        Button clearButton = new Button("Clear Selection");
+        ToggleGroup group = new ToggleGroup();
+        group.getToggles().addAll(smallBtn, mediumBtn, largeBtn);
         
-        orderButton.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                String selectedQuantity = bagQuantity.getValue();  
-                String selectedSize = bagSize.getValue();
-                String selectedBagType = bagTypes.getSelectionModel().getSelectedItem();
-                if (selectedQuantity != null && !selectedQuantity.trim().isEmpty() && selectedSize != null && !selectedSize.trim().isEmpty()) {
-                    result.setText("You have "+ selectedSize.toLowerCase() 
-                            + " " + selectedBagType.toLowerCase() + " "+ selectedQuantity + " bags");
-                    bagQuantity.setValue(null);
-                    bagSize.setValue(null);
-                    bagTypes.getSelectionModel().clearSelection();
-                } else {
-                    result.setText("You have not selected a bag quantity, bag type or bag size");
-                }
-            }
+        group.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+            if (newToggle != null)
+                selectedSize = newToggle.getUserData().toString();
         });
-        
+
+         Button orderButton = new Button("Create Order");
+         Button clearButton = new Button("Clear Selection");
+
+         orderButton.setOnAction(new EventHandler<ActionEvent>() {
+             @Override
+             public void handle(ActionEvent e) {
+                 String selectedQuantity = bagQuantity.getValue();
+                 String selectedBagType = bagTypes.getSelectionModel().getSelectedItem();
+                 if (selectedQuantity != null && !selectedQuantity.trim().isEmpty()) {
+                     result.setText("You have " + selectedSize.toLowerCase()
+                             + " " + selectedBagType.toLowerCase() + " "+ selectedQuantity + " bags");
+                     bagQuantity.setValue(null);
+//                        bagSize.setValue(null);
+                     bagTypes.getSelectionModel().clearSelection();
+                 } else {
+                     result.setText("You have not selected a bag quantity, bag type or bag size");
+                 }
+             }
+         });
+
         clearButton.setOnAction(e -> {
             bagTypes.getSelectionModel().clearSelection();
             bagQuantity.setValue(null);
+            
             result.setText("");
         });
         
@@ -100,9 +106,10 @@ public class Lab05_Fall extends Application {
         hbox.setSpacing(10);
         HBox hbox2 = new HBox(new Label("Select Quantity"), bagQuantity);
         hbox2.setSpacing(10);
-        HBox hbox3 = new HBox(new Label("Select Bag Size"), bagSize);
-        hbox3.setSpacing(10);
-        VBox vbox = new VBox(hbox2, hbox3);
+        HBox radioHBox = new HBox();
+        radioHBox.getChildren().addAll(smallBtn, mediumBtn, largeBtn);
+        radioHBox.setSpacing(10);
+        VBox vbox = new VBox(hbox2, radioHBox);
         vbox.setSpacing(50);
         
         root.add(selectionBagStyle, 0, 1);
